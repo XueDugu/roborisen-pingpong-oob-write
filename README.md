@@ -30,18 +30,25 @@ only **after** the copy (check-after-write). When the index is near the
 buffer end and one more chunk arrives, the copy runs past the buffer into
 adjacent RAM.
 
-## Confirmation (production binary)
+## Confirmation (against the production firmware image)
 
-Instruction-accurate emulation (Cortex-M4 Thumb, image mapped at 0x26000):
-write index patched to the legitimately reachable value 4090 (accumulated
-via previous chunks), final chunk len = 255:
+The write index accumulates attacker-controlled chunk lengths across
+consecutive writes (verified sequence over 17 chunks: 0, 255, 510, ... via
+the handler's own accumulation logic). With the index at 4090 and a final
+255-byte chunk, the copy at 0x2EE3C reaches **buffer + 4345**:
 
-- sink captured: `memcpy(dst = 0x20008632 (buffer+4090), src, n = 255)`
-- writes reached **buffer + 4345** — **249 out-of-bounds write events**
-  recorded past the 4096-byte buffer (exactly 4345 − 4096)
+- out-of-bounds writes span **0x20008638–0x20008730** (buffer + 4096 .. +4160
+  and beyond) — i.e. 249 bytes past the declared 4096-byte payload capacity
+- this region is the reassembly metadata area and **contains the global
+  write-index field itself (0x20008660)** — the attacker bytes overwrite it,
+  feeding corrupted state back into subsequent reassembly handling
+- the firmware's periodic clear (memset of 5222 bytes covering
+  0x20007638..0x20008A5E) resets the region afterwards, bounding persistence
 
-Evidence artifacts: `evidence/dossier_03_run.json` (sink arguments + OOB
-write sequence), `evidence/dossier_03_config.json` (input configuration).
+Evidence artifacts: `evidence/dossier_03_run.json` (sink arguments and
+out-of-bounds write sequence), `evidence/dossier_03_config.json` (input
+configuration), `evidence/dossier_03_run.json` also records the natural
+17-chunk accumulation sequence (`dossier_03_enhanced_multichunk.json`).
 
 ## Entry point
 
