@@ -1,0 +1,70 @@
+[
+ {
+  "uid": "dossier_03",
+  "vendor": "iRobotFactory / Roborisen",
+  "product": "PingPong Robot (v1.0.1.68)",
+  "bin_path": "fw/nordic_2f36817457cc_pingpong_robot.bin.bin",
+  "base": "0x26000",
+  "cpu": "cortex_m4",
+  "caller": "0x2ee0c",
+  "sink": "0x2ee3c",
+  "sink_kind": "memcpy",
+  "cap": 4096,
+  "watch_size": 512,
+  "watch_base": "0x20007638",
+  "bufs": [
+   {
+    "name": "idx",
+    "addr": "0x20008660",
+    "size": 4,
+    "fields": [
+     [
+      0,
+      2,
+      4090
+     ],
+     [
+      2,
+      2,
+      0
+     ]
+    ]
+   },
+   {
+    "name": "evt",
+    "addr": "0x20008000",
+    "size": 32,
+    "fields": [
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      16,
+      4,
+      "0x20008200"
+     ],
+     [
+      20,
+      2,
+      255
+     ]
+    ]
+   },
+   {
+    "name": "data",
+    "addr": "0x20008200",
+    "fill": "41",
+    "count": 260
+   }
+  ],
+  "args": [
+   {
+    "kind": "addr",
+    "val": "0x20008000"
+   }
+  ],
+  "out": "runs/dossier_03.json"
+ }
+]
